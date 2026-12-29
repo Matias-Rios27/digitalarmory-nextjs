@@ -15,7 +15,6 @@ interface AuthContextType {
   register: (name: string, email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
   updateUser: (user: UserProfile) => void;
-  updateToken: (token: string) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -54,6 +53,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
 
     checkAuth();
+  }, []);
+
+  useEffect(() => {
+    // Si la sesion se cierra en otra pestaña, tambien se cierra en esta
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== 'digitalarmory_token' || e.newValue) return;
+      setUser(null);
+      setToken(null);
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
   }, []);
 
   const openAuthModal = (mode: 'login' | 'register' = 'login') => {
@@ -115,11 +125,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const updateToken = (newToken: string) => {
-    setToken(newToken);
-    localStorage.setItem('digitalarmory_token', newToken);
-  };
-
   const logout = async () => {
     try {
       await fetch('/api/auth/me', { method: 'POST' });
@@ -145,7 +150,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         register,
         logout,
         updateUser: setUser,
-        updateToken,
       }}
     >
       {children}

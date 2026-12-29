@@ -9,7 +9,7 @@ import { api, errorMessage } from '@/lib/api';
 const empty = { current: '', next: '', repeat: '' };
 
 export default function SecuritySection({ notify }: { notify: Notify }) {
-  const { user, updateToken } = useAuth();
+  const { user, logout } = useAuth();
   const [values, setValues] = useState(empty);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -27,10 +27,9 @@ export default function SecuritySection({ notify }: { notify: Notify }) {
     setSaving(true);
     setError('');
     try {
-      const { token } = await api<{ token: string }>('/api/account/password', 'POST', { current: values.current, next: values.next });
-      updateToken(token);
-      setValues(empty);
-      notify('Cambiamos tu contraseña.');
+      await api('/api/account/password', 'POST', { current: values.current, next: values.next });
+      await logout();
+      notify('Cambiamos tu contraseña. Inicia sesión con la nueva.');
     } catch (err) {
       setError(errorMessage(err));
     }
@@ -46,7 +45,7 @@ export default function SecuritySection({ notify }: { notify: Notify }) {
         <Field label="Repite la contraseña nueva" autoComplete="new-password" {...bind('repeat')} />
         {error && <p role="alert" className="font-bold text-blood-light">{error}</p>}
         <button type="submit" disabled={saving} className="btn btn-primary">{saving ? 'Guardando...' : 'Cambiar contraseña'}</button>
-        <p className="text-mist">Al cambiarla se cierran tus otras sesiones.</p>
+        <p className="text-mist">Al cambiarla se cierra tu sesión en todos tus dispositivos y entras con la nueva.</p>
       </form>
     </div>
   );

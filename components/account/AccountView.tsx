@@ -24,6 +24,7 @@ export default function AccountView() {
         <h1 className="text-3xl leading-none">Mi cuenta</h1>
         <p className="text-mist">Inicia sesión para ver tus pedidos, favoritos y datos.</p>
         <button type="button" onClick={() => openAuthModal('login')} className="btn btn-primary">Iniciar sesión</button>
+        <Notification notification={notification} onClose={closeNotification} />
       </div>
     );
   }

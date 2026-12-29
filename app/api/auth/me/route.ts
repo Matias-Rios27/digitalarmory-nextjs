@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSessionUser } from '@/lib/admin-auth';
+import { endSession } from '@/lib/session';
 
 export async function GET(req: NextRequest) {
   const user = await getSessionUser(req).catch(() => null);
@@ -9,10 +10,6 @@ export async function GET(req: NextRequest) {
 export async function POST() {
   // Logout endpoint clearing cookie
   const response = NextResponse.json({ message: 'Sesión cerrada correctamente' });
-  response.cookies.set('token', '', {
-    httpOnly: true,
-    maxAge: 0,
-    path: '/',
-  });
+  endSession(response);
   return response;
 }

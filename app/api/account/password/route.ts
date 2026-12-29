@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { changePassword } from '@/lib/db';
 import { withUser } from '@/lib/api-route';
 import { UserError } from '@/lib/errors';
-import { createToken, startSession } from '@/lib/session';
+import { endSession } from '@/lib/session';
 
 export const POST = withUser(async (req, user) => {
   const { current, next } = await req.json();
@@ -13,9 +13,8 @@ export const POST = withUser(async (req, user) => {
 
   await changePassword(user.id, user.email, current, next);
 
-  // Esta sesion sigue abierta; las demas quedan cerradas
-  const token = createToken(user);
-  const response = NextResponse.json({ token });
-  startSession(response, token);
+  // Se cierran todas las sesiones, tambien esta: hay que entrar con la clave nueva
+  const response = NextResponse.json({ ok: true });
+  endSession(response);
   return response;
 });
