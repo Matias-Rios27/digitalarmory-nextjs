@@ -14,7 +14,8 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   register: (name: string, email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
-  promoteToAdmin: () => Promise<{ success: boolean; error?: string }>;
+  updateUser: (user: UserProfile) => void;
+  updateToken: (token: string) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -114,27 +115,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const promoteToAdmin = async () => {
-    try {
-      const savedToken = token || localStorage.getItem('digitalarmory_token');
-      const res = await fetch('/api/auth/promote-admin', {
-        method: 'POST',
-        headers: savedToken ? { Authorization: `Bearer ${savedToken}` } : {},
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        return { success: false, error: data.error || 'Error al solicitar permisos' };
-      }
-
-      setUser(data.user);
-      setToken(data.token);
-      localStorage.setItem('digitalarmory_token', data.token);
-
-      return { success: true };
-    } catch {
-      return { success: false, error: 'Error de conexión al obtener permisos' };
-    }
+  const updateToken = (newToken: string) => {
+    setToken(newToken);
+    localStorage.setItem('digitalarmory_token', newToken);
   };
 
   const logout = async () => {
@@ -161,7 +144,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login,
         register,
         logout,
-        promoteToAdmin,
+        updateUser: setUser,
+        updateToken,
       }}
     >
       {children}

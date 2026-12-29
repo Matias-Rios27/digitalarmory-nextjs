@@ -1,23 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAllUsers, updateUserRole, deleteUser } from '@/lib/db';
-import { verifyToken } from '@/lib/jwt';
-
-function checkAdminAuth(req: NextRequest) {
-  let token = req.cookies.get('token')?.value;
-  if (!token) {
-    const authHeader = req.headers.get('authorization');
-    if (authHeader && authHeader.startsWith('Bearer ')) {
-      token = authHeader.substring(7);
-    }
-  }
-  if (!token) return false;
-  const payload = verifyToken(token);
-  return payload && payload.role === 'admin';
-}
+import { getAllUsers, updateUserRole, setUserBan } from '@/lib/db';
+import { getAdmin, isAdmin } from '@/lib/admin-auth';
 
 // GET: List all users
 export async function GET(req: NextRequest) {
-  if (!checkAdminAuth(req)) {
+  if (!(await isAdmin(req))) {
     return NextResponse.json({ error: 'Acceso denegado. Se requieren permisos de Admin.' }, { status: 403 });
   }
 
@@ -31,7 +18,7 @@ export async function GET(req: NextRequest) {
 
 // PUT: Update user role ('admin' | 'cliente')
 export async function PUT(req: NextRequest) {
-  if (!checkAdminAuth(req)) {
+  if (!(await isAdmin(req))) {
     return NextResponse.json({ error: 'Acceso denegado. Se requieren permisos de Admin.' }, { status: 403 });
   }
 
@@ -43,6 +30,10 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: 'Se requiere ID de usuario y un rol válido (admin o cliente)' }, { status: 400 });
     }
 
+    if (id === (await getAdmin(req))?.id) {
+      return NextResponse.json({ error: 'No puedes cambiar tu propio rol' }, { status: 400 });
+    }
+
     await updateUserRole(id, role);
     return NextResponse.json({ message: 'Rol de usuario actualizado exitosamente' });
   } catch (err: any) {
@@ -50,23 +41,27 @@ export async function PUT(req: NextRequest) {
   }
 }
 
-// DELETE: Delete user
-export async function DELETE(req: NextRequest) {
-  if (!checkAdminAuth(req)) {
+// PATCH: banear o desbanear una cuenta
+export async function PATCH(req: NextRequest) {
+  const admin = await getAdmin(req);
+  if (!admin) {
     return NextResponse.json({ error: 'Acceso denegado. Se requieren permisos de Admin.' }, { status: 403 });
   }
 
   try {
-    const { searchParams } = new URL(req.url);
-    const id = searchParams.get('id');
+    const { id, banned } = await req.json();
 
-    if (!id) {
-      return NextResponse.json({ error: 'ID de usuario no especificado' }, { status: 400 });
+    if (!id || typeof banned !== 'boolean') {
+      return NextResponse.json({ error: 'Se requiere ID de usuario y el estado de baneo' }, { status: 400 });
+    }
+    if (id === admin.id) {
+      return NextResponse.json({ error: 'No puedes banear tu propia cuenta' }, { status: 400 });
     }
 
-    await deleteUser(id);
-    return NextResponse.json({ message: 'Usuario eliminado exitosamente' });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message || 'Error al eliminar usuario' }, { status: 500 });
+    await setUserBan(id, banned);
+    return NextResponse.json({ message: banned ? 'Usuario baneado' : 'Usuario desbaneado' });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Error al actualizar el usuario';
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

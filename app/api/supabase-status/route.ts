@@ -44,7 +44,7 @@ export async function GET() {
     if (!tableError) {
       status.tablesTest = 'Tabla products leída correctamente';
     } else {
-      status.tablesTest = `Aviso tabla products: ${tableError.message} (puedes ejecutar supabase_schema.sql)`;
+      status.tablesTest = `Aviso tabla products: ${tableError.message} (puedes ejecutar supabase/schema.sql)`;
     }
 
   } catch (err: any) {

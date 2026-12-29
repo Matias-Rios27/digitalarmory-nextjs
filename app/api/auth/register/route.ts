@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createUser } from '@/lib/db';
-import { signToken } from '@/lib/jwt';
+import { createToken, startSession } from '@/lib/session';
 
 export async function POST(req: NextRequest) {
   try {
@@ -22,12 +22,7 @@ export async function POST(req: NextRequest) {
     }
 
     const newUser = await createUser(email, password, name);
-    const token = signToken({
-      userId: newUser.id,
-      email: newUser.email,
-      name: newUser.name,
-      role: newUser.role,
-    });
+    const token = createToken(newUser);
 
     const response = NextResponse.json(
       {
@@ -39,13 +34,7 @@ export async function POST(req: NextRequest) {
     );
 
     // Set JWT HTTP-only cookie as well for max security
-    response.cookies.set('token', token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 60 * 60 * 24 * 7, // 7 days
-      path: '/',
-    });
+    startSession(response, token);
 
     return response;
   } catch (err: unknown) {

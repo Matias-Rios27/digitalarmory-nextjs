@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useCallback, useContext, useState, useEffect, ReactNode } from 'react';
 import { Product } from '@/lib/db';
 
 export interface CartItem {
@@ -14,6 +14,7 @@ interface CartContextType {
   removeFromCart: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
+  refreshCart: () => Promise<void>;
   isCartOpen: boolean;
   openCart: () => void;
   closeCart: () => void;
@@ -27,6 +28,7 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
+  const [loaded, setLoaded] = useState(false);
 
   // Load cart from localStorage
   useEffect(() => {
@@ -38,24 +40,37 @@ export function CartProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       console.error('Failed to parse cart:', e);
     }
+    setLoaded(true);
   }, []);
 
-  // Save cart to localStorage
+  // Save cart to localStorage (solo despues de leerlo, para no pisarlo vacio)
   useEffect(() => {
+    if (!loaded) return;
     try {
       localStorage.setItem('digitalarmory_cart', JSON.stringify(cart));
     } catch (e) {
       console.error('Failed to save cart:', e);
     }
-  }, [cart]);
+  }, [cart, loaded]);
+
+  // Trae precio, stock y disponibilidad actuales de lo que hay en el carrito
+  const refreshCart = useCallback(async () => {
+    const res = await fetch('/api/products').catch(() => null);
+    if (!res?.ok) return;
+    const { products } = (await res.json()) as { products: Product[] };
+    const current = new Map(products.map((p) => [p.id, p]));
+    setCart((prev) => prev.map((item) => ({ ...item, product: current.get(item.product.id) ?? { ...item.product, active: false } })));
+  }, []);
 
   const addToCart = (product: Product, quantity: number = 1) => {
+    if (product.active === false) return;
+
     setCart((prev) => {
       const existingIndex = prev.findIndex((item) => item.product.id === product.id);
       if (existingIndex > -1) {
-        const updated = [...prev];
-        updated[existingIndex].quantity += quantity;
-        return updated;
+        return prev.map((item, index) =>
+          index === existingIndex ? { ...item, quantity: item.quantity + quantity } : item
+        );
       } else {
         return [...prev, { product, quantity }];
       }
@@ -79,7 +94,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     );
   };
 
-  const clearCart = () => setCart([]);
+  // Se guarda al instante: al ir a pagar la pagina cambia antes de que corran los efectos
+  const clearCart = () => {
+    setCart([]);
+    localStorage.setItem('digitalarmory_cart', '[]');
+  };
   const openCart = () => setIsCartOpen(true);
   const closeCart = () => setIsCartOpen(false);
 
@@ -95,6 +114,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         removeFromCart,
         updateQuantity,
         clearCart,
+        refreshCart,
         isCartOpen,
         openCart,
         closeCart,

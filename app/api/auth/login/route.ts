@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyUserCredentials } from '@/lib/db';
-import { signToken } from '@/lib/jwt';
+import { createToken, startSession } from '@/lib/session';
 
 export async function POST(req: NextRequest) {
   try {
@@ -22,12 +22,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const token = signToken({
-      userId: user.id,
-      email: user.email,
-      name: user.name,
-      role: user.role,
-    });
+    const token = createToken(user);
 
     const response = NextResponse.json({
       message: 'Inicio de sesión exitoso',
@@ -35,13 +30,7 @@ export async function POST(req: NextRequest) {
       token,
     });
 
-    response.cookies.set('token', token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 60 * 60 * 24 * 7,
-      path: '/',
-    });
+    startSession(response, token);
 
     return response;
   } catch (err: any) {

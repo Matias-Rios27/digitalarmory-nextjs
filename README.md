@@ -18,7 +18,39 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Estructura del proyecto
+
+```
+app/                  Rutas (App Router). Cada vista solo compone componentes
+  api/                Endpoints del backend
+components/
+  account/  admin/  auth/  cart/  category/  checkout/  home/  layout/  orders/
+  product/  product-detail/  search/  ui/
+context/              Sesión, carrito y favoritos
+hooks/                Lógica de la cuenta (account/), del panel (admin/) y de los pedidos
+lib/
+  db/                 Acceso a datos, separado por entidad
+  format.ts           Formato de precios
+  categories.ts       Catálogo de categorías
+  checkout.ts         Envío, cupones, medios de pago y estados del pedido
+  mercadopago.ts      Enlace de pago y confirmación con Mercado Pago (requiere MP_ACCESS_TOKEN)
+  api.ts              Peticiones del navegador a la API
+  api-route.ts        Exige sesión o rol Admin en cada endpoint
+  admin-auth.ts       Token y verificación de rol en la API (requiere SUPABASE_SERVICE_ROLE_KEY)
+scripts/              Generan las texturas y la fuente rúnica del tema
+supabase/schema.sql   Esquema de la base de datos
+docs/                 Notas de avance
+tests/
+  BaseTest.ts         Fixtures con los Page Objects
+  e2e/                Pruebas
+  pages/              Page Object Model
+  Helpers/  utils/    Navegación y acciones reutilizables
+  enum/  resource/    Tiempos, URLs y datos de prueba
+```
+
+Las variables de entorno necesarias están en `.env.example`; cópialas a `.env.local`.
+
+Pruebas: `npx playwright test` (levanta `npm run dev` si no hay un servidor en el puerto 3000).
 
 ## Learn More
 

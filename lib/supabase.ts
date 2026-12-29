@@ -42,3 +42,11 @@ export const supabaseAdmin = isSupabaseConfigured() && supabaseServiceRoleKey
       },
     })
   : supabase;
+
+// Cliente con la clave secreta: necesario para cuentas, direcciones y pedidos
+export function getServerDb() {
+  if (!supabaseServiceRoleKey || !supabaseAdmin) {
+    throw new Error('Falta SUPABASE_SERVICE_ROLE_KEY para usar las cuentas y los pedidos');
+  }
+  return supabaseAdmin;
+}

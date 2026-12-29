@@ -1,57 +1,211 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Tokens del tema vikingo: cuero, pergamino, hierro y brasa */
+@theme {
+  --color-abyss: #120c08;
+  --color-iron: #1b120c;
+  --color-iron-light: #2b1d12;
+  --color-fjord: #43301e;
+  --color-line: #6b4d2e;
+  --color-snow: #f3e9d6;
+  --color-mist: #c8b597;
+  --color-parchment: #dfc591;
+  --color-parchment-light: #ecd9ae;
+  --color-parchment-line: #a8864f;
+  --color-ink: #22140a;
+  --color-ink-soft: #4b341a;
+  --color-ember: #e8952f;
+  --color-ember-light: #f7b355;
+  --color-ember-deep: #74320a;
+  --color-blood: #8e241c;
+  --color-blood-light: #ffa596;
+  --color-moss: #aad49e;
+  --color-moss-deep: #2a4f26;
+
+  /* Escala de lectura: ningun texto baja de 15px */
+  --text-xs: 0.9375rem;
+  --text-sm: 1rem;
+  --text-base: 1.0625rem;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: "Nordvik", var(--font-title), "Arial Narrow", sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  --animate-fadeInUp: fadeInUp 0.6s ease-out both;
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+@layer base {
+  body {
+    background: var(--color-abyss) url("/img/vikingo/madera-fondo.jpg");
+    color: var(--color-snow);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    font-variant-numeric: lining-nums;
+  }
 
-@keyframes slideInRight {
-  0% {
-    opacity: 0;
-    transform: translateX(40px) scale(0.98);
+  :focus-visible {
+    outline: 3px solid var(--color-ember-light);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 6px var(--color-abyss);
   }
-  100% {
-    opacity: 1;
-    transform: translateX(0) scale(1);
-  }
-}
 
-@keyframes fadeInZoom {
-  0% {
-    opacity: 0;
-    transform: scale(1.05);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
-.animate-slideInRight {
-  animation: slideInRight 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+/* Titulos principales con la letra rúnica (fuera de capas para ganar a las utilidades) */
+h1, h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
-.animate-fadeInZoom {
-  animation: fadeInZoom 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+/* Los nombres de producto se leen en letra normal */
+.nombre-producto {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
+/* Campos de formulario con borde irregular, como cuero cosido */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+select,
+textarea {
+  border-radius: 18px 7px 20px 6px / 7px 20px 6px 18px;
+  border-width: 2px;
+  min-height: 2.75rem;
+}
+
+@layer components {
+  /* Marcos rasgados: border-image en 9 partes, generados por scripts/vikingo_texturas.py */
+  .pergamino {
+    border: 30px solid transparent;
+    border-image: url("/img/vikingo/pergamino.png") 64 fill / 30px round;
+    color: var(--color-ink);
+    filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.55));
+  }
+
+  .rotulo {
+    border: 18px solid transparent;
+    border-image: url("/img/vikingo/rotulo.png") 48 fill / 18px round;
+    color: var(--color-ink);
+  }
+
+  .tinta {
+    border: 24px solid transparent;
+    border-image: url("/img/vikingo/tinta.png") 64 fill / 24px round;
+    color: var(--color-snow);
+  }
+
+  .madera {
+    border: 24px solid transparent;
+    border-image: url("/img/vikingo/madera.png") 64 fill / 24px round;
+    color: var(--color-snow);
+  }
+
+  /* Piedra rúnica de las tarjetas */
+  .lapida {
+    background: url("/img/vikingo/lapida.png") center / 100% 100% no-repeat;
+    color: var(--color-ink);
+    filter: drop-shadow(0 8px 10px rgb(0 0 0 / 0.6));
+  }
+
+  /* Producto desactivado: la piedra queda en negro y el texto sigue legible */
+  .lapida-apagada {
+    position: relative;
+    isolation: isolate;
+    color: var(--color-mist);
+  }
+  .lapida-apagada::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url("/img/vikingo/lapida.png") center / 100% 100% no-repeat;
+    filter: grayscale(1) brightness(0.14) drop-shadow(0 0 2px var(--color-line));
+  }
+
+  /* Escudo redondo con aro de hierro */
+  .escudo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    flex-shrink: 0;
+    background: url("/img/vikingo/escudo.png") center / contain no-repeat;
+    color: var(--color-snow);
+    filter: drop-shadow(0 4px 5px rgb(0 0 0 / 0.6));
+    transition: transform 0.2s;
+  }
+  .escudo-activo { background-image: url("/img/vikingo/escudo-activo.png"); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 0.6rem;
+    border: 12px solid transparent;
+    border-image: url("/img/vikingo/boton-hierro.png") 40 fill / 12px round;
+    color: var(--color-snow);
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+    transition: filter 0.15s, transform 0.15s;
+  }
+  .btn:hover { filter: brightness(1.12); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-primary { border-image-source: url("/img/vikingo/boton-ambar.png"); color: var(--color-ink); }
+  .btn-hueso { border-image-source: url("/img/vikingo/boton-hueso.png"); color: var(--color-ink); }
+  .btn-secondary { color: var(--color-snow); }
+  .btn-peligro { color: var(--color-blood-light); }
+
+  .skeleton {
+    background-color: var(--color-fjord);
+    border-radius: 20px 8px 22px 9px / 9px 22px 8px 20px;
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  .lapida .skeleton { background-color: var(--color-parchment-line); }
+
+  /* Borde inferior desgarrado de las portadas */
+  .desgarro {
+    -webkit-mask: url("/img/vikingo/desgarro.svg") bottom / 100% 34px no-repeat, linear-gradient(#000 0 0) top / 100% calc(100% - 33px) no-repeat;
+    mask: url("/img/vikingo/desgarro.svg") bottom / 100% 34px no-repeat, linear-gradient(#000 0 0) top / 100% calc(100% - 33px) no-repeat;
+  }
+}
+
+/* Marcos mas delgados en la cabecera y en pantallas chicas */
+.rotulo.marco-titulo { border-width: 10px; border-image-width: 12px; }
+
+.madera.marco-fino, .tinta.marco-fino, .pergamino.marco-fino {
+  border-width: 14px;
+  border-image-width: 14px;
+}
+
+@media (max-width: 640px) {
+  .pergamino, .tinta, .madera {
+    border-width: 14px;
+    border-image-width: 14px;
+  }
+}
