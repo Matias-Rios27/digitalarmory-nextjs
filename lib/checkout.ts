@@ -18,7 +18,7 @@ export const nombreMedioDePago = (id: PaymentMethod) => mediosDePago.find((m) =>
 // En el orden en que avanza un pedido
 export const estadosPedido: { id: OrderStatus; nombre: string; detalle: string }[] = [
   { id: 'pendiente', nombre: 'Pago pendiente', detalle: 'Recibimos tu pedido y esperamos el pago.' },
-  { id: 'pagado', nombre: 'Pago confirmado', detalle: 'Recibimos tu pago.' },
+  { id: 'pagado', nombre: 'Pago confirmado', detalle: 'Recibimos tu pago y ahora prepararemos tu pedido.' },
   { id: 'preparando', nombre: 'En preparación', detalle: 'Estamos armando tu paquete.' },
   { id: 'enviado', nombre: 'En camino', detalle: 'Tu paquete va hacia tu dirección.' },
   { id: 'entregado', nombre: 'Entregado', detalle: 'Tu pedido llegó a destino.' },

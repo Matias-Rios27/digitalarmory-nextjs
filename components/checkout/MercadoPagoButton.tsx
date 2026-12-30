@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { rememberOrder } from '@/hooks/useRecentOrder';
 import { api } from '@/lib/api';
 
 interface MercadoPagoButtonProps {
@@ -20,6 +21,7 @@ export default function MercadoPagoButton({ getOrderId, onError, onRedirect, dis
     try {
       const orderId = await getOrderId();
       const preference = await api<{ init_point: string }>('/api/payments/mercadopago', 'POST', { orderId });
+      rememberOrder(orderId);
       window.location.assign(preference.init_point);
       onRedirect?.();
     } catch (err) {

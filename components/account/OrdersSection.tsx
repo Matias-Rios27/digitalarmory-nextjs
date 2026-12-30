@@ -5,8 +5,10 @@ import { useSearchParams } from 'next/navigation';
 import EmptyState from './EmptyState';
 import MercadoPagoButton from '@/components/checkout/MercadoPagoButton';
 import OrderCard from '@/components/orders/OrderCard';
+import OrderConfirmation from '@/components/orders/OrderConfirmation';
 import OrderListSkeleton from '@/components/orders/OrderListSkeleton';
 import { useOrders } from '@/hooks/useOrders';
+import { useRecentOrder } from '@/hooks/useRecentOrder';
 import type { Notify } from '@/hooks/useNotification';
 import { errorMessage } from '@/lib/api';
 import type { Order } from '@/lib/db';
@@ -14,7 +16,7 @@ import type { Order } from '@/lib/db';
 export default function OrdersSection({ notify }: { notify: Notify }) {
   const params = useSearchParams();
   const { orders, loading, failed, changeStatus } = useOrders('/api/orders', params.get('payment_id'));
-  const recent = orders.find((order) => order.number === Number(params.get('nuevo')));
+  const recent = useRecentOrder(orders, Number(params.get('nuevo')));
 
   const handleCancel = async (order: Order) => {
     if (!confirm(`¿Cancelar el pedido N° ${order.number}?`)) return;
@@ -32,11 +34,7 @@ export default function OrdersSection({ notify }: { notify: Notify }) {
 
   return (
     <div className="space-y-4">
-      {recent && recent.status !== 'cancelado' && (
-        <p role="status" className="px-4 py-3 rounded-2xl border-2 border-moss bg-moss-deep text-snow font-bold">
-          {recent.status === 'pendiente' ? 'Recibimos tu pedido' : 'Recibimos el pago de tu pedido'} N° {recent.number}. Aquí puedes seguir su estado.
-        </p>
-      )}
+      {recent && <OrderConfirmation order={recent} />}
       <ul className="space-y-4">
         {orders.map((order) => (
           <OrderCard key={order.id} order={order}>
